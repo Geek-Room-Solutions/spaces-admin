@@ -8,21 +8,45 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  check:
+  owner:
+    name: Identify whether checks are needed
     runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      run_checks: ${{ steps.decision.outputs.run_checks }}
+      is_owner: ${{ steps.decision.outputs.is_owner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - id: decision
+        run: node scripts/owner-release.mjs decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  check:
+    needs: owner
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || (needs.owner.result == 'success' && needs.owner.outputs.run_checks == 'true')) }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ci-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     env:
-      # Build-time values only; pages are dynamic and never call the API while building.
+      # Build-time fixtures only; Vercel keeps its own production build/settings.
       API_URL: http://127.0.0.1:8080
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -31,4 +55,29 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm format:check
+      - run: pnpm test:owner-release
       - run: pnpm build
+
+  owner_commit:
+    name: Add one owner-attributed release commit
+    needs: [owner, check]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.owner.outputs.is_owner == 'false' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: owner-release-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          token: ${{ github.token }}
+          persist-credentials: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/owner-release.mjs release
+        env:
+          GH_TOKEN: ${{ github.token }}
