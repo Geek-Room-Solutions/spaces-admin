@@ -1,6 +1,6 @@
 # gr-platform-admin
 
-The Geek Space **platform admin console**: the super admin web app that used to live at `/admin`
+The Spaces **platform admin console**: the super admin web app that used to live at `/admin`
 inside the monolith. It looks and behaves like the original admin area, but it has no database
 access of its own: every read and action goes to the Go API
 ([gr-platform](https://github.com/namannn04/gr-platform), contract in `docs/api/admin.md`).

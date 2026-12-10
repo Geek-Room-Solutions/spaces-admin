@@ -130,7 +130,7 @@ export function AuthForm({
       <p className="text-orange mb-3 text-[11px] font-semibold tracking-[0.16em] uppercase">
         {isSignUp ? "Join the community" : "Your next opportunity awaits"}
       </p>
-      <h1 className={authTitle}>{isSignUp ? "Create your account" : "Sign in to Geek Space"}</h1>
+      <h1 className={authTitle}>{isSignUp ? "Create your account" : "Sign in to Spaces"}</h1>
       <p className="text-muted mt-2 text-[15px]">
         {isSignUp
           ? "A little curiosity. A whole world of possibilities."

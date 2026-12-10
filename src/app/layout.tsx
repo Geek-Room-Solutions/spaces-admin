@@ -23,7 +23,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Platform admin", template: "%s · Platform admin | Geek Space" },
+  title: { default: "Platform admin", template: "%s · Platform admin | Spaces" },
   robots: { index: false, follow: false },
 };
 
