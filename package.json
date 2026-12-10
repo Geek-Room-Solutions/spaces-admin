@@ -2,7 +2,7 @@
   "name": "gr-platform-admin",
   "version": "0.1.0",
   "private": true,
-  "description": "Geek Space platform admin console (super admin web app).",
+  "description": "Spaces platform admin console (super admin web app).",
   "scripts": {
     "dev": "next dev --port 3001",
     "build": "next build",

@@ -12,10 +12,10 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <header className="mx-auto flex w-full max-w-[1160px] items-center justify-between py-6 sm:py-8">
         <Link
           href={siteUrl("/")}
-          aria-label="Geek Space home"
+          aria-label="Spaces home"
           className="text-paper flex items-center gap-2.5 text-lg font-semibold tracking-tight"
         >
-          <LogoMark className="h-7" /> Geek Space
+          <LogoMark className="h-7" /> Spaces
         </Link>
         <div className="flex items-center gap-3 sm:gap-5">
           <Link

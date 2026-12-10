@@ -8,7 +8,7 @@ import { safeRedirect } from "@/lib/safe-redirect";
 
 export const metadata: Metadata = {
   title: "Sign In",
-  description: "Sign in or create your Geek Space account to register for programs.",
+  description: "Sign in or create your Spaces account to register for programs.",
   robots: { index: false },
 };
 
