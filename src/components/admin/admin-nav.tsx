@@ -7,6 +7,7 @@ import {
   LayoutTemplate,
   MessagesSquare,
   ShieldCheck,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -19,6 +20,7 @@ export type AdminNavItem = { href: string; label: string; count?: number };
 const ICONS: Record<string, LucideIcon> = {
   "/": LayoutDashboard,
   "/reviews": ClipboardCheck,
+  "/participants": Users,
   "/homepage": LayoutTemplate,
   "/admins": ShieldCheck,
   "/activity": Activity,
