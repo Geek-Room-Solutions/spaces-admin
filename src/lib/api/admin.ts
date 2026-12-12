@@ -241,3 +241,151 @@ export async function getAdminCommunications(offset: number) {
     ),
   };
 }
+
+export type ParticipantRole = "student" | "professional" | "founder" | "other";
+
+export type ParticipantRow = {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  phone: string | null;
+  role: ParticipantRole | null;
+  organisation: string | null;
+  city: string | null;
+  events: number;
+  lastJoinedAt: Date;
+  firstJoinedAt: Date;
+};
+
+type ApiParticipantRow = Omit<ParticipantRow, "lastJoinedAt" | "firstJoinedAt"> & {
+  lastJoinedAt: string;
+  firstJoinedAt: string;
+};
+
+export type ParticipantQuery = { q?: string; role?: ParticipantRole; page?: number };
+
+/**
+ * `GET /admin/participants`: everyone who joined at least one event (each team member on their
+ * own), 25 per page, with the per-role counts for the current search.
+ */
+export async function getParticipants(query: ParticipantQuery) {
+  const data = await read<{
+    rows: ApiParticipantRow[];
+    total: number;
+    page: number;
+    pageSize: number;
+    pages: number;
+    roles: Partial<Record<ParticipantRole | "unknown", number>>;
+    all: number;
+  }>("/api/v1/admin/participants", "/participants", query);
+  return {
+    ...data,
+    rows: data.rows.map(
+      (r): ParticipantRow => ({
+        ...r,
+        lastJoinedAt: toDate(r.lastJoinedAt),
+        firstJoinedAt: toDate(r.firstJoinedAt),
+      }),
+    ),
+  };
+}
+
+export type ParticipantProfile = {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  phone: string | null;
+  gender: string | null;
+  role: ParticipantRole | null;
+  organisation: string | null;
+  degree: string | null;
+  graduationYear: number | null;
+  jobTitle: string | null;
+  experienceYears: number | null;
+  city: string | null;
+  country: string | null;
+  skills: string[];
+  githubUrl: string | null;
+  linkedinUrl: string | null;
+  portfolioUrl: string | null;
+  twitterUrl: string | null;
+  hasResume: boolean;
+  joinedAt: Date;
+};
+
+export type Participation = {
+  hackathonId: string;
+  slug: string;
+  title: string;
+  organizationId: string;
+  organizationName: string;
+  startDate: Date;
+  endDate: Date;
+  mode: string;
+  kind: "registration" | "form";
+  status: "registered" | "withdrawn" | null;
+  review: string | null;
+  role: ParticipantRole | null;
+  organisation: string | null;
+  phone: string | null;
+  gender: string | null;
+  graduationYear: number | null;
+  jobTitle: string | null;
+  experienceYears: number | null;
+  country: string | null;
+  teamName: string | null;
+  teamLeader: boolean;
+  teamSize: number | null;
+  trackName: string | null;
+  checkedInAt: Date | null;
+  joinedAt: Date;
+};
+
+type ApiParticipation = Omit<
+  Participation,
+  "startDate" | "endDate" | "checkedInAt" | "joinedAt"
+> & {
+  startDate: string;
+  endDate: string;
+  checkedInAt: string | null;
+  joinedAt: string;
+};
+
+/**
+ * `GET /admin/participants/{id}`: one participant's profile and every event they joined. Null
+ * when the API doesn't know them as a participant (404), so the page can say so in place
+ * instead of replacing the whole directory with a not-found page.
+ */
+export async function getParticipant(id: string) {
+  let data: {
+    profile: Omit<ParticipantProfile, "joinedAt" | "skills"> & {
+      joinedAt: string;
+      skills: unknown;
+    };
+    participations: ApiParticipation[];
+  };
+  try {
+    data = await api(`/api/v1/admin/participants/${encodeURIComponent(id)}`);
+  } catch (error) {
+    if (isApiError(error) && error.status === 401) signInRedirect("/participants");
+    if (isApiError(error) && error.status === 404) return null;
+    throw error;
+  }
+  const skills = Array.isArray(data.profile.skills)
+    ? data.profile.skills.filter((s): s is string => typeof s === "string")
+    : [];
+  return {
+    profile: { ...data.profile, skills, joinedAt: toDate(data.profile.joinedAt) },
+    participations: data.participations.map(
+      (p): Participation => ({
+        ...p,
+        startDate: toDate(p.startDate),
+        endDate: toDate(p.endDate),
+        checkedInAt: toDateOrNull(p.checkedInAt),
+        joinedAt: toDate(p.joinedAt),
+      }),
+    ),
+  };
+}

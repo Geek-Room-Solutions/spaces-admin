@@ -15,6 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const items = [
     { href: "/", label: "Overview" },
     { href: "/reviews", label: "Reviews", count: pending },
+    { href: "/participants", label: "Participants" },
     { href: "/homepage", label: "Homepage" },
     { href: "/admins", label: superAdmin ? "Admins" : "Team" },
     { href: "/activity", label: "Activity" },
