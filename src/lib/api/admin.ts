@@ -241,3 +241,11 @@ export async function getAdminCommunications(offset: number) {
     ),
   };
 }
+
+/** `GET /admin/newsletter`: how many people get the newsletter. */
+export function getNewsletter() {
+  return read<{ superAdmin: boolean; subscribers: number }>(
+    "/api/v1/admin/newsletter",
+    "/newsletter",
+  );
+}

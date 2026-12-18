@@ -54,3 +54,42 @@ export async function saveHomepageAction(_: FormState, formData: FormData): Prom
   });
   return settle(result, ["/", "/homepage"]);
 }
+
+export type NewsletterPreview = {
+  preview: {
+    selected: number;
+    eligible: number;
+    excluded: number;
+    blocked?: string;
+    confirmationToken: string;
+    previews: { relationship: string; subject: string; html: string; text: string }[];
+  };
+  imported: number;
+  invalid: number;
+};
+
+type DataState<T> = FormState & { data?: T };
+
+/** Strips nothing the client shouldn't see: the newsletter API answers only counts and HTML. */
+function withData<T>(result: ActionResult<T>): DataState<T> {
+  if (!result.ok) return { error: result.error };
+  return { ok: true, message: result.message, data: result.data };
+}
+
+export async function uploadNewsletterBannerAction(formData: FormData) {
+  return withData(await submit<{ url: string }>("/api/v1/admin/newsletter/banner", formData));
+}
+
+export async function previewNewsletterAction(formData: FormData) {
+  return withData(
+    await submit<NewsletterPreview>("/api/v1/admin/newsletter/preview", formToObject(formData)),
+  );
+}
+
+export async function sendNewsletterAction(formData: FormData) {
+  const result = await submit<{ queued: number }>(
+    "/api/v1/admin/newsletter/send",
+    formToObject(formData),
+  );
+  return settle(result, ["/activity", "/"]);
+}

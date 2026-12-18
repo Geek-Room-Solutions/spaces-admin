@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   LayoutDashboard,
   LayoutTemplate,
+  Mail,
   MessagesSquare,
   ShieldCheck,
   type LucideIcon,
@@ -23,6 +24,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/admins": ShieldCheck,
   "/activity": Activity,
   "/communications": MessagesSquare,
+  "/newsletter": Mail,
 };
 
 /** Section tabs for the platform admin console; highlights the current section. */
