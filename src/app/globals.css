@@ -64,6 +64,9 @@
  */
 :root {
   color-scheme: dark;
+  --font-schibsted: "Schibsted Grotesk Variable";
+  --font-anybody: "Anybody Variable";
+  --font-jetbrains: "JetBrains Mono Variable";
   --app-sans: var(--font-schibsted);
   --app-display: var(--font-anybody);
   --app-mono: var(--font-jetbrains);
