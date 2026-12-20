@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "spaces-admin-preview",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "keep_vars": true,
+  "routes": [{ "pattern": "admin.spaces.geekroom.co.in", "custom_domain": true }],
+  "vars": {
+    "API_URL": "https://api.spaces.geekroom.co.in",
+    "NEXT_PUBLIC_SITE_URL": "https://spaces.geekroom.co.in",
+    "STORAGE_PUBLIC_URL": "https://d4808twzxm8g1.cloudfront.net",
+  },
+}

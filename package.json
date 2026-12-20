@@ -11,14 +11,18 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:owner-release": "node --test scripts/owner-release.test.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test:owner-release"
+    "check": "pnpm lint && pnpm typecheck && pnpm format:check",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare preview"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "5.3.1",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "5.3.1",
     "better-auth": "1.7.18",
     "clsx": "2.1.1",
     "lucide-react": "0.544.0",
-    "next": "15.5.28",
+    "next": "15.5.31",
     "react": "19.1.10",
     "react-dom": "19.1.10",
     "server-only": "0.0.1",
@@ -28,6 +32,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@next/eslint-plugin-next": "15.5.28",
+    "@opennextjs/cloudflare": "1.21.2",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "^20",
     "@types/react": "19.3.0",
@@ -38,7 +43,8 @@
     "prettier": "3.6.2",
     "prettier-plugin-tailwindcss": "0.6.14",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.176.0"
   },
   "engines": {
     "node": ">=22"

@@ -69,13 +69,16 @@ Node 22 (`.nvmrc`), pnpm 10 (`packageManager`).
   the API verbatim.
 - Every page is dynamic (per request); nothing calls the API at build time.
 
-## Deployment (Vercel)
+## Deployment (Cloudflare Workers)
 
-1. Import the repository as a Next.js project (pnpm is detected from the lockfile).
-2. Set `API_URL`, `EDGE_PROXY_SECRET`, `NEXT_PUBLIC_SITE_URL` (and `STORAGE_PUBLIC_URL` if
-   uploads come from a CDN) for Production and Preview.
-3. Add the domain `admin.<domain>` to the project.
-4. On the API: `ADMIN_SITE_URL=https://admin.<domain>`; in Google Cloud: add the admin callback URL.
+The admin domain is served by the `spaces-admin-preview` Cloudflare Worker.
+The production domain and public runtime values are in `wrangler.jsonc`.
+Configure `EDGE_PROXY_SECRET` as an encrypted Worker secret.
+
+Set `NEXT_PUBLIC_SITE_URL` and `STORAGE_PUBLIC_URL` to the values in `wrangler.jsonc`
+before running `pnpm cf:build`, then deploy with `pnpm exec wrangler deploy`.
+GitHub Actions validates the Cloudflare build on `main` pushes and pull requests.
+The API's `ADMIN_SITE_URL` and the Google OAuth callback must match the admin domain.
 
 The app sends `X-Robots-Tag: noindex`, a `robots.txt` that disallows everything, and the same
 security headers and Content-Security-Policy as the builder site (`connect-src 'self'`).

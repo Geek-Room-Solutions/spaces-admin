@@ -48,3 +48,8 @@ next-env.d.ts
 !.vscode/extensions.json
 .idea
 public/uploads
+
+# Cloudflare local builds and secrets
+/.open-next/
+/.wrangler/
+.dev.vars*

@@ -1,26 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Anybody, JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
-
-import { cn } from "@/lib/utils";
+import "@fontsource-variable/anybody/wdth.css";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/schibsted-grotesk";
 
 import "./globals.css";
-
-const schibsted = Schibsted_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-schibsted",
-  display: "swap",
-});
-const anybody = Anybody({
-  subsets: ["latin"],
-  variable: "--font-anybody",
-  axes: ["wdth"],
-  display: "swap",
-});
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: { default: "Platform admin", template: "%s · Platform admin | Spaces" },
@@ -37,10 +20,7 @@ export const viewport: Viewport = { themeColor: "#0b0b0c", colorScheme: "dark" }
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // Font variables live on <html> so portals rendered into <body> (dropdowns) get them too.
-    <html
-      lang="en"
-      className={cn("dark", schibsted.variable, anybody.variable, jetbrains.variable)}
-    >
+    <html lang="en" className="dark">
       <body>
         <div
           data-console=""
