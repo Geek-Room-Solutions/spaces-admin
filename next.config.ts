@@ -52,6 +52,8 @@ function remote(value: string | undefined) {
 }
 
 const nextConfig: NextConfig = {
+  // Saved newsletter lists are uploaded as CSV files of up to 10 MB.
+  experimental: { serverActions: { bodySizeLimit: "11mb" } },
   poweredByHeader: false,
   reactStrictMode: true,
   images: {

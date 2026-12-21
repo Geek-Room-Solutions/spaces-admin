@@ -65,7 +65,6 @@ export type NewsletterPreview = {
     previews: { relationship: string; subject: string; html: string; text: string }[];
   };
   imported: number;
-  invalid: number;
 };
 
 type DataState<T> = FormState & { data?: T };
@@ -78,6 +77,25 @@ function withData<T>(result: ActionResult<T>): DataState<T> {
 
 export async function uploadNewsletterBannerAction(formData: FormData) {
   return withData(await submit<{ url: string }>("/api/v1/admin/newsletter/banner", formData));
+}
+
+export async function createNewsletterListAction(formData: FormData) {
+  const result = await submit<{ list: { id: string } }>("/api/v1/admin/newsletter/lists", formData);
+  if (result.ok) revalidatePath("/newsletter");
+  return withData(result);
+}
+
+export async function deleteNewsletterListAction(listId: string) {
+  const id = z.string().trim().min(1).max(64).safeParse(listId);
+  if (!id.success) return { error: "Unknown list." } as FormState;
+  const result = await submit(
+    `/api/v1/admin/newsletter/lists/${encodeURIComponent(id.data)}`,
+    {},
+    {
+      method: "DELETE",
+    },
+  );
+  return settle(result, ["/newsletter"]);
 }
 
 export async function previewNewsletterAction(formData: FormData) {

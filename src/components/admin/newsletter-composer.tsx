@@ -1,34 +1,51 @@
 "use client";
 
-import { Eye, ImagePlus, Loader2, Send, Upload, X } from "lucide-react";
+import { Eye, ImagePlus, Loader2, Send, Trash2, Upload, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import {
+  createNewsletterListAction,
+  deleteNewsletterListAction,
   previewNewsletterAction,
   sendNewsletterAction,
   uploadNewsletterBannerAction,
   type NewsletterPreview,
 } from "@/app/(admin)/actions";
+import type { NewsletterList } from "@/lib/api/admin";
 import { Checkbox, Field, Input, Panel, Textarea } from "@/components/console/ui";
 import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/utils";
 
 const CONFIRM_WORD = "SEND";
+/** The API's limit for one saved list. */
+const MAX_LIST_BYTES = 10 * 1024 * 1024;
 
 /**
  * Write the newsletter (banner, subject, message, optional button), pick the audience
- * (subscribers and/or a CSV), preview the real email with its recipient count, then type SEND.
+ * (subscribers and/or saved lists, imported once from a CSV), preview the real email with its
+ * recipient count, then type SEND.
  * Any edit after a preview makes it stale, so what is sent is always what was previewed.
  */
-export function NewsletterComposer({ subscribers }: { subscribers: number }) {
+export function NewsletterComposer({
+  subscribers,
+  lists,
+}: {
+  subscribers: number;
+  lists: NewsletterList[];
+}) {
+  const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const [draftToken, setDraftToken] = useState("");
   const [banner, setBanner] = useState("");
-  const [csv, setCsv] = useState("");
-  const [csvName, setCsvName] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [listName, setListName] = useState("");
+  const [listFile, setListFile] = useState<File>();
+  const [listConsent, setListConsent] = useState(false);
+  const [listNote, setListNote] = useState("");
   const [preview, setPreview] = useState<NewsletterPreview>();
   const [typed, setTyped] = useState("");
-  const [busy, setBusy] = useState<"" | "banner" | "preview" | "send">("");
+  const [busy, setBusy] = useState<"" | "banner" | "preview" | "send" | "list">("");
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
 
@@ -55,12 +72,37 @@ export function NewsletterComposer({ subscribers }: { subscribers: number }) {
     setBanner(result.data.url);
   }
 
-  async function readCsv(file: File | undefined) {
+  async function saveList() {
+    setError("");
+    setListNote("");
+    if (!listFile) return setError("Choose a CSV file to save.");
+    if (listFile.size > MAX_LIST_BYTES) return setError("Keep each CSV under 10 MB.");
+    if (listName.trim().length < 2) return setError("Name the list first.");
+    if (!listConsent) return setError("Confirm that everyone in the CSV agreed to get emails.");
+    const data = new FormData();
+    data.set("name", listName.trim());
+    data.set("confirmImports", "on");
+    data.set("file", listFile);
+    setBusy("list");
+    const result = await createNewsletterListAction(data);
+    setBusy("");
+    if (result.error || !result.data) return setError(result.error ?? "Couldn't save the list.");
+    setPicked((p) => [...p, result.data!.list.id]);
+    setListName("");
+    setListFile(undefined);
+    setListConsent(false);
+    setListNote(result.message ?? "List saved");
     stale();
-    if (!file) return;
-    if (file.size > 900_000) return setError("Keep the CSV under 900 KB (about 20,000 rows).");
-    setCsv(await file.text());
-    setCsvName(file.name);
+    router.refresh();
+  }
+
+  async function deleteList(list: NewsletterList) {
+    if (!window.confirm(`Delete the list "${list.name}" (${list.contacts} contacts)?`)) return;
+    const result = await deleteNewsletterListAction(list.id);
+    if (result.error) return setError(result.error);
+    setPicked((p) => p.filter((id) => id !== list.id));
+    stale();
+    router.refresh();
   }
 
   async function runPreview() {
@@ -101,7 +143,6 @@ export function NewsletterComposer({ subscribers }: { subscribers: number }) {
     >
       <input type="hidden" name="draftToken" value={draftToken} />
       <input type="hidden" name="bannerUrl" value={banner} />
-      <input type="hidden" name="csv" value={csv} />
 
       <div className="space-y-6">
         <Panel title="Email" description="Plain text. Line breaks are kept.">
@@ -194,44 +235,103 @@ export function NewsletterComposer({ subscribers }: { subscribers: number }) {
               hint="Everyone on Spaces who said yes to Geek Room emails."
             />
             <div>
+              <p className="text-paper text-sm font-medium">Saved lists</p>
+              {lists.length ? (
+                <ul className="mt-2 space-y-2">
+                  {lists.map((l) => (
+                    <li key={l.id} className="flex items-start justify-between gap-3">
+                      <label className="flex cursor-pointer items-start gap-3">
+                        <input
+                          type="checkbox"
+                          name="lists"
+                          value={l.id}
+                          checked={picked.includes(l.id)}
+                          onChange={(e) =>
+                            setPicked((p) =>
+                              e.target.checked ? [...p, l.id] : p.filter((id) => id !== l.id),
+                            )
+                          }
+                          className="accent-orange mt-0.5 size-4 shrink-0"
+                        />
+                        <span>
+                          <span className="text-paper block text-sm">
+                            {l.name} ({formatNumber(l.contacts)})
+                          </span>
+                          <span className="text-subtle block text-xs">
+                            Added {new Date(l.createdAt).toLocaleDateString("en-IN")}
+                            {l.createdBy ? ` by ${l.createdBy}` : ""}
+                          </span>
+                        </span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => deleteList(l)}
+                        className="text-subtle hover:text-paper p-1"
+                        aria-label={`Delete ${l.name}`}
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-subtle mt-1 text-xs">No saved lists yet. Import one below.</p>
+              )}
+            </div>
+            <div className="border-line space-y-3 rounded-lg border p-3">
+              <p className="text-paper text-sm font-medium">Import a new list</p>
+              <Input
+                aria-label="List name"
+                placeholder="List name, e.g. Past registrants 2026"
+                maxLength={80}
+                value={listName}
+                onChange={(e) => setListName(e.target.value)}
+              />
               <label className="border-line-strong text-muted hover:text-paper inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm">
                 <Upload className="size-4" />
-                {csvName ? "Replace CSV" : "Import CSV"}
+                {listFile ? listFile.name : "Choose CSV"}
                 <input
                   type="file"
                   accept=".csv,text/csv"
                   className="sr-only"
-                  onChange={(e) => readCsv(e.target.files?.[0])}
+                  onChange={(e) => setListFile(e.target.files?.[0])}
                 />
               </label>
-              {csvName ? (
-                <span className="text-subtle ml-3 text-xs">
-                  {csvName}{" "}
-                  <button
-                    type="button"
-                    className="text-orange underline"
-                    onClick={() => {
-                      setCsv("");
-                      setCsvName("");
-                      stale();
-                    }}
-                  >
-                    remove
-                  </button>
-                </span>
-              ) : null}
-              <p className="text-subtle mt-2 text-xs">
-                One address per row, with an &quot;email&quot; column (a &quot;name&quot; column is
-                fine too). Duplicates and Spaces subscribers are counted once.
+              <p className="text-subtle text-xs">
+                Up to 10 MB (about 100,000 rows). Needs an &quot;email&quot; column; a
+                &quot;name&quot; column is fine too.
               </p>
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={listConsent}
+                  onChange={(e) => setListConsent(e.target.checked)}
+                  className="accent-orange mt-0.5 size-4 shrink-0"
+                />
+                <span>
+                  <span className="text-paper block text-sm">
+                    Everyone in this CSV agreed to get emails from Geek Room
+                  </span>
+                  <span className="text-subtle block text-xs">
+                    Only past newsletter lists or event registrants who opted in. Never bought or
+                    scraped lists. Anyone who unsubscribed stays unsubscribed.
+                  </span>
+                </span>
+              </label>
+              <div className="flex items-center gap-3">
+                <Button
+                  type="button"
+                  variant="subtle"
+                  size="sm"
+                  onClick={saveList}
+                  disabled={!!busy}
+                >
+                  {busy === "list" ? <Loader2 className="size-4 animate-spin" /> : null}
+                  Save list
+                </Button>
+                {listNote ? <span className="text-xs text-emerald-400">{listNote}</span> : null}
+              </div>
             </div>
-            {csv ? (
-              <Checkbox
-                name="confirmImports"
-                label="Everyone in this CSV agreed to get emails from Geek Room"
-                hint="Only past newsletter lists or event registrants who opted in. Never bought or scraped lists. Anyone who unsubscribed before stays unsubscribed."
-              />
-            ) : null}
           </div>
         </Panel>
 
@@ -271,7 +371,7 @@ export function NewsletterComposer({ subscribers }: { subscribers: number }) {
                   <dd className="text-paper text-2xl font-semibold">{formatNumber(p.excluded)}</dd>
                 </div>
                 <div>
-                  <dt className="text-subtle text-xs">From CSV</dt>
+                  <dt className="text-subtle text-xs">From lists</dt>
                   <dd className="text-paper text-2xl font-semibold">
                     {formatNumber(preview.imported)}
                   </dd>
@@ -279,9 +379,6 @@ export function NewsletterComposer({ subscribers }: { subscribers: number }) {
               </dl>
               <p className="text-subtle mt-3 text-xs">
                 Skipped people unsubscribed, said no, or their address bounced.
-                {preview.invalid
-                  ? ` ${formatNumber(preview.invalid)} CSV rows weren't valid addresses and were ignored.`
-                  : ""}
               </p>
             </Panel>
             {p.previews[0] ? (

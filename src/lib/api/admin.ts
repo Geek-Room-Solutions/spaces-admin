@@ -242,9 +242,17 @@ export async function getAdminCommunications(offset: number) {
   };
 }
 
-/** `GET /admin/newsletter`: how many people get the newsletter. */
+export type NewsletterList = {
+  id: string;
+  name: string;
+  contacts: number;
+  createdBy: string;
+  createdAt: string;
+};
+
+/** `GET /admin/newsletter`: how many people get the newsletter, and the saved lists. */
 export function getNewsletter() {
-  return read<{ superAdmin: boolean; subscribers: number }>(
+  return read<{ superAdmin: boolean; subscribers: number; lists?: NewsletterList[] }>(
     "/api/v1/admin/newsletter",
     "/newsletter",
   );
