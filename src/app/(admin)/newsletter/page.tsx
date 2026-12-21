@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Newsletter" };
 
 export default async function NewsletterPage() {
   await requirePlatformAdmin("/newsletter");
-  const { superAdmin, subscribers } = await getNewsletter();
+  const { superAdmin, subscribers, lists = [] } = await getNewsletter();
   return (
     <main className="mx-auto max-w-5xl space-y-6">
       <ConsoleHeader
@@ -36,7 +36,7 @@ export default async function NewsletterPage() {
           ) : null
         }
       />
-      <NewsletterComposer subscribers={subscribers} />
+      <NewsletterComposer subscribers={subscribers} lists={lists} />
     </main>
   );
 }
