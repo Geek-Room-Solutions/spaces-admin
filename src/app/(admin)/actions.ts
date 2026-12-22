@@ -111,3 +111,13 @@ export async function sendNewsletterAction(formData: FormData) {
   );
   return settle(result, ["/activity", "/"]);
 }
+
+export async function cancelNewsletterSendAction(sendId: string) {
+  const id = z.string().uuid().safeParse(sendId);
+  if (!id.success) return { error: "Unknown newsletter." } as FormState;
+  const result = await submit<{ cancelled: number }>(
+    `/api/v1/admin/newsletter/sends/${id.data}/cancel`,
+    {},
+  );
+  return settle(result, ["/newsletter", "/activity"]);
+}

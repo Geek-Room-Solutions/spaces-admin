@@ -2,7 +2,9 @@
 
 import { Download } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+
+import { cancelNewsletterSendAction } from "@/app/(admin)/actions";
 
 import { EmptyState, Panel } from "@/components/console/ui";
 import type { NewsletterSend } from "@/lib/api/admin";
@@ -16,6 +18,7 @@ const STATS: { key: keyof NewsletterSend; label: string; tone: string }[] = [
   { key: "complained", label: "Marked spam", tone: "text-red-500" },
   { key: "failed", label: "Failed", tone: "text-red-500" },
   { key: "skipped", label: "Skipped", tone: "text-subtle" },
+  { key: "cancelled", label: "Cancelled", tone: "text-subtle" },
 ];
 
 /** Every recent send with a progress bar; refreshes itself while any is still sending. */
@@ -27,6 +30,21 @@ export function NewsletterSends({
   superAdmin: boolean;
 }) {
   const router = useRouter();
+  const [busy, setBusy] = useState("");
+  const [note, setNote] = useState("");
+  async function cancel(s: NewsletterSend) {
+    if (
+      !window.confirm(
+        `Cancel the ${formatNumber(s.waiting)} emails of "${s.subject}" that haven't gone out yet? Emails already sent stay sent.`,
+      )
+    )
+      return;
+    setBusy(s.id);
+    const result = await cancelNewsletterSendAction(s.id);
+    setBusy("");
+    setNote(result.error ?? result.message ?? "Cancelled");
+    router.refresh();
+  }
   const sending = sends.some((s) => s.waiting > 0);
   useEffect(() => {
     if (!sending) return;
@@ -43,6 +61,7 @@ export function NewsletterSends({
           : "Who got each newsletter. Skipped people unsubscribed, said no or bounced before."
       }
     >
+      {note ? <p className="text-paper mb-3 text-sm">{note}</p> : null}
       {sends.length === 0 ? (
         <EmptyState title="No newsletters sent yet">
           Sends from now on show their progress here.
@@ -50,7 +69,7 @@ export function NewsletterSends({
       ) : (
         <ul className="divide-line -my-2 divide-y">
           {sends.map((s) => {
-            const queued = s.total - s.skipped;
+            const queued = s.total - s.skipped - s.cancelled;
             const done = queued - s.waiting;
             const pct = queued > 0 ? Math.round((done / queued) * 100) : 100;
             return (
@@ -67,14 +86,26 @@ export function NewsletterSends({
                     </p>
                   </div>
                   {superAdmin ? (
-                    <a
-                      href={`/newsletter/sends/${s.id}/export`}
-                      download
-                      className="border-line-strong bg-ink-2 text-paper hover:bg-ink-3 inline-flex min-h-8 items-center gap-2 rounded-lg border px-3 text-xs font-medium"
-                    >
-                      <Download className="size-3.5" aria-hidden="true" />
-                      Report (CSV)
-                    </a>
+                    <div className="flex flex-wrap gap-2">
+                      {s.waiting > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => cancel(s)}
+                          disabled={busy === s.id}
+                          className="border-line-strong text-paper hover:bg-ink-3 inline-flex min-h-8 items-center rounded-lg border px-3 text-xs font-medium text-red-500 disabled:opacity-50"
+                        >
+                          {busy === s.id ? "Cancelling…" : "Cancel remaining"}
+                        </button>
+                      ) : null}
+                      <a
+                        href={`/newsletter/sends/${s.id}/export`}
+                        download
+                        className="border-line-strong bg-ink-2 text-paper hover:bg-ink-3 inline-flex min-h-8 items-center gap-2 rounded-lg border px-3 text-xs font-medium"
+                      >
+                        <Download className="size-3.5" aria-hidden="true" />
+                        Report (CSV)
+                      </a>
+                    </div>
                   ) : null}
                 </div>
                 <div>
