@@ -9,6 +9,7 @@ import {
   MessagesSquare,
   ShieldCheck,
   type LucideIcon,
+  Briefcase,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,6 +26,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/activity": Activity,
   "/communications": MessagesSquare,
   "/newsletter": Mail,
+  "/jobs": Briefcase,
 };
 
 /** Section tabs for the platform admin console; highlights the current section. */

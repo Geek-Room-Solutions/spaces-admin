@@ -278,3 +278,21 @@ export type NewsletterSend = {
 export function getNewsletterSends() {
   return read<{ sends: NewsletterSend[] }>("/api/v1/admin/newsletter/sends", "/newsletter");
 }
+
+/** One company approved for the job board (`GET /admin/jobs`). */
+export type JobCompany = {
+  id: string;
+  name: string;
+  ats: "greenhouse" | "lever" | "ashby";
+  token: string;
+  website: string;
+  active: boolean;
+  jobs: number;
+  lastSynced: string | null;
+  lastError: string;
+};
+
+/** The job board's approved companies and their feed health. */
+export function getJobCompanies() {
+  return read<{ companies: JobCompany[] }>("/api/v1/admin/jobs", "/jobs");
+}
