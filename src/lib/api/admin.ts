@@ -257,3 +257,23 @@ export function getNewsletter() {
     "/newsletter",
   );
 }
+
+/** One newsletter send and how far it has got (`GET /admin/newsletter/sends`). */
+export type NewsletterSend = {
+  id: string;
+  subject: string;
+  createdAt: string;
+  total: number;
+  waiting: number;
+  sent: number;
+  delivered: number;
+  bounced: number;
+  complained: number;
+  failed: number;
+  skipped: number;
+};
+
+/** The latest newsletter sends, newest first. */
+export function getNewsletterSends() {
+  return read<{ sends: NewsletterSend[] }>("/api/v1/admin/newsletter/sends", "/newsletter");
+}
