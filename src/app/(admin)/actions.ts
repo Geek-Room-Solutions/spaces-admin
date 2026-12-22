@@ -121,3 +121,39 @@ export async function cancelNewsletterSendAction(sendId: string) {
   );
   return settle(result, ["/newsletter", "/activity"]);
 }
+
+export async function addJobCompanyAction(_: FormState, formData: FormData): Promise<FormState> {
+  const result = await submit("/api/v1/admin/jobs/companies", formToObject(formData));
+  return settle(result, ["/jobs"]);
+}
+
+export async function setJobCompanyActiveAction(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const id = z.string().trim().min(1).max(100).safeParse(formData.get("id"));
+  if (!id.success) return { error: "Unknown company." };
+  const result = await submit(
+    `/api/v1/admin/jobs/companies/${encodeURIComponent(id.data)}/active`,
+    {
+      active: formData.get("active") === "on" ? "on" : "",
+    },
+  );
+  return settle(result, ["/jobs"]);
+}
+
+export async function removeJobCompanyAction(_: FormState, formData: FormData): Promise<FormState> {
+  const id = z.string().trim().min(1).max(100).safeParse(formData.get("id"));
+  if (!id.success) return { error: "Unknown company." };
+  const result = await submit(
+    `/api/v1/admin/jobs/companies/${encodeURIComponent(id.data)}`,
+    {},
+    { method: "DELETE" },
+  );
+  return settle(result, ["/jobs"]);
+}
+
+export async function syncJobsAction(): Promise<FormState> {
+  const result = await submit("/api/v1/admin/jobs/sync", {});
+  return settle(result, ["/jobs"]);
+}
