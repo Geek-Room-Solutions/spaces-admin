@@ -2,8 +2,9 @@ import { Download } from "lucide-react";
 import type { Metadata } from "next";
 
 import { NewsletterComposer } from "@/components/admin/newsletter-composer";
+import { NewsletterSends } from "@/components/admin/newsletter-sends";
 import { ConsoleHeader } from "@/components/console/ui";
-import { getNewsletter } from "@/lib/api/admin";
+import { getNewsletter, getNewsletterSends } from "@/lib/api/admin";
 import { requirePlatformAdmin } from "@/lib/auth";
 import { formatNumber } from "@/lib/utils";
 
@@ -12,7 +13,10 @@ export const metadata: Metadata = { title: "Newsletter" };
 
 export default async function NewsletterPage() {
   await requirePlatformAdmin("/newsletter");
-  const { superAdmin, subscribers, lists = [] } = await getNewsletter();
+  const [{ superAdmin, subscribers, lists = [] }, { sends }] = await Promise.all([
+    getNewsletter(),
+    getNewsletterSends(),
+  ]);
   return (
     <main className="mx-auto max-w-5xl space-y-6">
       <ConsoleHeader
@@ -36,6 +40,7 @@ export default async function NewsletterPage() {
           ) : null
         }
       />
+      <NewsletterSends sends={sends} superAdmin={superAdmin} />
       <NewsletterComposer subscribers={subscribers} lists={lists} />
     </main>
   );
