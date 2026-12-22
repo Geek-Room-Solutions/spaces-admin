@@ -271,6 +271,7 @@ export type NewsletterSend = {
   complained: number;
   failed: number;
   skipped: number;
+  cancelled: number;
 };
 
 /** The latest newsletter sends, newest first. */
