@@ -57,6 +57,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
+    // Vercel Hobby allows 5,000 image transformations a month; images are already sized on CloudFront.
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       // OAuth profile pictures
