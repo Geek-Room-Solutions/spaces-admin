@@ -46,11 +46,13 @@ export function NewsletterSends({
     router.refresh();
   }
   const sending = sends.some((s) => s.waiting > 0);
+  // One refresh at a time: the next is scheduled only once fresh `sends` arrive, so slow
+  // responses can't pile up refreshes.
   useEffect(() => {
     if (!sending) return;
-    const timer = window.setInterval(() => router.refresh(), 15_000);
-    return () => window.clearInterval(timer);
-  }, [sending, router]);
+    const timer = window.setTimeout(() => router.refresh(), 15_000);
+    return () => window.clearTimeout(timer);
+  }, [sending, sends, router]);
 
   return (
     <Panel
