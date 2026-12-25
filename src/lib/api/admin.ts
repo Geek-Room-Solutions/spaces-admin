@@ -272,6 +272,9 @@ export type NewsletterSend = {
   failed: number;
   skipped: number;
   cancelled: number;
+  /** People who opened or clicked at least once (sends after tracking was turned on). */
+  opened: number;
+  clicked: number;
 };
 
 /** The latest newsletter sends, newest first. */

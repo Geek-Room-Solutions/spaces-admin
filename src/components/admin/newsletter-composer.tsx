@@ -223,6 +223,11 @@ export function NewsletterComposer({
                 <Input id="nl-label" name="actionLabel" maxLength={40} placeholder="Learn more" />
               </Field>
             </div>
+            <Checkbox
+              name="trackEngagement"
+              label="Track opens and clicks"
+              hint="See how many people opened the email and clicked its links in Sent newsletters. Links go through a tracking address first."
+            />
           </div>
         </Panel>
 
