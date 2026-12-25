@@ -21,6 +21,13 @@ const STATS: { key: keyof NewsletterSend; label: string; tone: string }[] = [
   { key: "cancelled", label: "Cancelled", tone: "text-subtle" },
 ];
 
+/** "1,234 (31%)": a count and its share of delivered emails. */
+function rate(n: number, delivered: number) {
+  return delivered > 0
+    ? `${formatNumber(n)} (${Math.round((n / delivered) * 100)}%)`
+    : formatNumber(n);
+}
+
 /** Every recent send with a progress bar; refreshes itself while any is still sending. */
 export function NewsletterSends({
   sends,
@@ -140,6 +147,23 @@ export function NewsletterSends({
                     </div>
                   ))}
                 </dl>
+                {s.opened > 0 || s.clicked > 0 ? (
+                  <p className="text-xs">
+                    <span className="text-subtle">Opened</span>{" "}
+                    <span className="text-paper font-semibold tabular-nums">
+                      {rate(s.opened, s.delivered)}
+                    </span>
+                    <span className="text-subtle"> · Clicked</span>{" "}
+                    <span className="text-paper font-semibold tabular-nums">
+                      {rate(s.clicked, s.delivered)}
+                    </span>
+                    <span className="text-subtle">
+                      {" "}
+                      · of delivered. Apple Mail counts as opened automatically, so clicks are the
+                      surer signal.
+                    </span>
+                  </p>
+                ) : null}
               </li>
             );
           })}
